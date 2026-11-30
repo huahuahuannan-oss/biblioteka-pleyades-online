@@ -2,8 +2,10 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Biblioteka Pleyades ONLINE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteka Pleyades ONLINE – Czytelnia</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <style>
 * { box-sizing: border-box; }
@@ -11,116 +13,119 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f1f5fa;
-  color: #25334a;
+  background: #f2f4f8;
+  color: #243247;
 }
 
 header {
   background: linear-gradient(135deg,#152e55,#315e91);
   color: white;
   text-align: center;
-  padding: 38px 18px;
+  padding: 32px 16px;
 }
 
-header h1 {
-  margin: 0 0 12px;
-  font-size: 30px;
-}
+header h1 { margin: 0 0 10px; }
+header p { margin: 0; }
 
-header p {
-  margin: 0;
-  font-size: 16px;
-}
-
-.container {
-  max-width: 1100px;
-  margin: 30px auto;
-  padding: 20px;
-}
-
-.intro {
-  background: white;
-  padding: 22px;
-  border-radius: 12px;
-  margin-bottom: 22px;
-  line-height: 1.6;
+main {
+  max-width: 1150px;
+  margin: 25px auto;
+  padding: 0 16px;
 }
 
 .search {
   width: 100%;
   padding: 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
   font-size: 17px;
-  margin-bottom: 20px;
+  border: 1px solid #ccd5e0;
+  border-radius: 9px;
+  margin-bottom: 15px;
 }
 
 .status {
-  padding: 14px;
-  background: #e4edf8;
-  border-radius: 8px;
-  margin-bottom: 18px;
+  color: #52647a;
+  margin: 12px 0;
 }
 
-.document {
+.book {
   background: white;
-  border-radius: 10px;
-  padding: 18px;
-  margin-bottom: 12px;
+  border: 1px solid #dce3eb;
+  border-radius: 9px;
+  padding: 16px;
+  margin-bottom: 9px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 15px;
-  box-shadow: 0 2px 7px #0000000b;
 }
 
-.document-name {
-  font-weight: bold;
+.book-name {
   overflow-wrap: anywhere;
-  line-height: 1.5;
+  font-weight: 600;
 }
 
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.btn {
-  display: inline-block;
-  padding: 10px 14px;
+button {
+  cursor: pointer;
+  border: 0;
   border-radius: 7px;
-  text-decoration: none;
+  padding: 11px 16px;
+  font-size: 15px;
+}
+
+.open {
+  background: #1763a6;
   color: white;
-  font-size: 14px;
-  background: #2465a5;
+  white-space: nowrap;
 }
 
-.btn.download {
-  background: #25834b;
+.reader {
+  display: none;
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 25px;
+  border: 1px solid #dce3eb;
 }
 
-.btn:hover {
-  opacity: .85;
+.reader h2 {
+  overflow-wrap: anywhere;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 15px 0;
+}
+
+.primary { background: #1763a6; color: white; }
+.speech { background: #167447; color: white; }
+.stop { background: #a83232; color: white; }
+.neutral { background: #e7edf4; color: #243247; }
+
+#pdfCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 18px auto;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 9px #00000012;
+}
+
+.page-info {
+  text-align: center;
+  color: #52647a;
 }
 
 footer {
   text-align: center;
-  padding: 28px;
-  color: #64748b;
+  padding: 25px;
+  color: #718096;
 }
 
-@media(max-width:650px) {
-  .document {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .actions {
-    flex-wrap: wrap;
-  }
-  header h1 {
-    font-size: 24px;
-  }
+@media(max-width:600px) {
+  .book { align-items: flex-start; flex-direction: column; }
+  .controls button { flex: 1 1 40%; }
 }
 </style>
 </head>
@@ -128,44 +133,51 @@ footer {
 <body>
 
 <header>
-  <h1>✦ Biblioteka Pleyades ONLINE ✦</h1>
-  <p>Wspólna biblioteka dokumentów PDF</p>
+  <h1>Biblioteka Pleyades ONLINE</h1>
+  <p>Wspólna czytelnia dokumentów – czytaj i słuchaj</p>
 </header>
 
-<main class="container">
-
-  <section class="intro">
-    <h2>Witaj w Bibliotece Pleyades</h2>
-    <p>
-      Znajdziesz tutaj dokumenty, opracowania i materiały
-      do czytania oraz pobierania.
-    </p>
-    <p>
-      Wpisz tytuł lub fragment nazwy dokumentu,
-      aby szybko odnaleźć interesujący Cię plik.
-    </p>
-  </section>
+<main>
 
   <input
-    type="search"
     id="search"
     class="search"
-    placeholder="🔎 Szukaj dokumentu..."
-    aria-label="Szukaj dokumentu"
+    type="search"
+    placeholder="Szukaj książki lub dokumentu..."
   >
 
   <div class="status" id="status">
-    Ładowanie dokumentów PDF...
+    Ładowanie katalogu czytelni...
   </div>
 
-  <section id="documents"></section>
+  <section id="books"></section>
+
+  <section class="reader" id="reader">
+    <h2 id="documentTitle">Czytelnia</h2>
+
+    <div class="controls">
+      <button class="speech" onclick="readAloud()">▶ Czytaj na głos</button>
+      <button class="neutral" onclick="pauseReading()">Ⅱ Pauza</button>
+      <button class="neutral" onclick="resumeReading()">▶ Wznów</button>
+      <button class="stop" onclick="stopReading()">■ Zatrzymaj</button>
+    </div>
+
+    <div class="controls">
+      <button class="neutral" onclick="previousPage()">← Poprzednia strona</button>
+      <button class="neutral" onclick="nextPage()">Następna strona →</button>
+    </div>
+
+    <div class="page-info" id="pageInfo"></div>
+    <canvas id="pdfCanvas"></canvas>
+    <div class="status" id="readerStatus">
+      Otwórz dokument, aby rozpocząć czytanie.
+    </div>
+  </section>
 
 </main>
 
 <footer>
-  Biblioteka Pleyades ONLINE © 2026
-  <br>
-  Wspólna przestrzeń wiedzy i dokumentów
+  Biblioteka Pleyades ONLINE – Czytelnia
 </footer>
 
 <script>
@@ -173,26 +185,40 @@ const OWNER = "huahuahuannan-oss";
 const REPO = "biblioteka-pleyades-online";
 const BRANCH = "main";
 
-const documents = document.getElementById("documents");
-const statusBox = document.getElementById("status");
-const search = document.getElementById("search");
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-let allFiles = [];
+let documents = [];
+let currentPdf = null;
+let currentPage = 1;
+let speechParts = [];
+let speechIndex = 0;
+let speechActive = false;
+let selectedDocument = "";
 
-async function loadDocuments() {
+const status = document.getElementById("status");
+const container = document.getElementById("books");
+const reader = document.getElementById("reader");
+
+function rawUrl(path) {
+  return "https://raw.githubusercontent.com/" +
+    OWNER + "/" + REPO + "/" + BRANCH + "/" +
+    path.split("/").map(encodeURIComponent).join("/");
+}
+
+async function loadLibrary() {
   try {
-    const url =
-      `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
-
-    const response = await fetch(url);
+    const response = await fetch(
+      `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`
+    );
 
     if (!response.ok) {
-      throw new Error("Nie udało się pobrać listy plików.");
+      throw new Error("Nie udało się pobrać katalogu.");
     }
 
     const data = await response.json();
 
-    allFiles = data.tree
+    documents = data.tree
       .filter(file =>
         file.type === "blob" &&
         file.path.toLowerCase().endsWith(".pdf")
@@ -204,79 +230,216 @@ async function loadDocuments() {
         })
       );
 
-    if (data.truncated) {
-      statusBox.textContent =
-        "Uwaga: GitHub ograniczył liczbę zwróconych plików.";
-    } else {
-      statusBox.textContent =
-        `Znaleziono dokumentów PDF: ${allFiles.length}`;
-    }
+    status.textContent =
+      "W czytelni znajduje się " + documents.length +
+      " dokumentów. Wybierz tytuł, aby rozpocząć lekturę.";
 
-    displayDocuments(allFiles);
+    displayBooks();
 
-  } catch (error) {
-    statusBox.textContent =
-      "Nie udało się załadować dokumentów. Spróbuj odświeżyć stronę.";
-    console.error(error);
+  } catch(error) {
+    status.textContent =
+      "Błąd ładowania katalogu: " + error.message;
   }
 }
 
-function displayDocuments(files) {
-  documents.innerHTML = "";
+function displayBooks() {
+  const query = document.getElementById("search")
+    .value.toLowerCase().trim();
 
-  if (files.length === 0) {
-    documents.textContent = "Nie znaleziono dokumentów.";
+  const filtered = documents.filter(file =>
+    file.path.toLowerCase().includes(query)
+  );
+
+  container.innerHTML = "";
+
+  if (!filtered.length) {
+    container.textContent = "Nie znaleziono dokumentów.";
     return;
   }
 
-  files.forEach(file => {
-    const card = document.createElement("article");
-    card.className = "document";
+  filtered.forEach(file => {
+    const item = document.createElement("div");
+    item.className = "book";
 
-    const name = document.createElement("div");
-    name.className = "document-name";
-    name.textContent = "📄 " + file.path;
+    const name = document.createElement("span");
+    name.className = "book-name";
+    name.textContent = "📖 " + file.path;
 
-    const actions = document.createElement("div");
-    actions.className = "actions";
+    const button = document.createElement("button");
+    button.className = "open";
+    button.textContent = "Otwórz i czytaj";
+    button.onclick = () => openDocument(file.path);
 
-    const pdfUrl =
-      `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${file.path.split("/").map(encodeURIComponent).join("/")}`;
-
-    const open = document.createElement("a");
-    open.className = "btn";
-    open.href = pdfUrl;
-    open.target = "_blank";
-    open.rel = "noopener noreferrer";
-    open.textContent = "Otwórz PDF";
-
-    const download = document.createElement("a");
-    download.className = "btn download";
-    download.href = pdfUrl;
-    download.download = file.path.split("/").pop();
-    download.textContent = "Pobierz PDF";
-
-    actions.appendChild(open);
-    actions.appendChild(download);
-
-    card.appendChild(name);
-    card.appendChild(actions);
-
-    documents.appendChild(card);
+    item.append(name, button);
+    container.appendChild(item);
   });
 }
 
-search.addEventListener("input", () => {
-  const phrase = search.value.toLocaleLowerCase("pl");
+async function openDocument(path) {
+  stopReading();
 
-  const filtered = allFiles.filter(file =>
-    file.path.toLocaleLowerCase("pl").includes(phrase)
-  );
+  selectedDocument = path;
+  currentPdf = null;
+  currentPage = 1;
 
-  displayDocuments(filtered);
-});
+  reader.style.display = "block";
+  document.getElementById("documentTitle").textContent = path;
+  document.getElementById("readerStatus").textContent =
+    "Otwieranie dokumentu...";
 
-loadDocuments();
+  reader.scrollIntoView({ behavior: "smooth" });
+
+  try {
+    const loadingTask = pdfjsLib.getDocument(rawUrl(path));
+    currentPdf = await loadingTask.promise;
+
+    document.getElementById("readerStatus").textContent =
+      "Dokument otwarty. Liczba stron: " + currentPdf.numPages +
+      ". Możesz czytać lub uruchomić lektora.";
+
+    await renderPage(currentPage);
+
+  } catch(error) {
+    document.getElementById("readerStatus").textContent =
+      "Nie udało się otworzyć PDF. " + error.message;
+  }
+}
+
+async function renderPage(number) {
+  if (!currentPdf) return;
+
+  const page = await currentPdf.getPage(number);
+  const canvas = document.getElementById("pdfCanvas");
+  const context = canvas.getContext("2d");
+
+  const viewport = page.getViewport({ scale: 1.35 });
+
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+
+  await page.render({
+    canvasContext: context,
+    viewport: viewport
+  }).promise;
+
+  document.getElementById("pageInfo").textContent =
+    "Strona " + number + " z " + currentPdf.numPages;
+}
+
+async function nextPage() {
+  if (!currentPdf || currentPage >= currentPdf.numPages) return;
+  currentPage++;
+  await renderPage(currentPage);
+}
+
+async function previousPage() {
+  if (!currentPdf || currentPage <= 1) return;
+  currentPage--;
+  await renderPage(currentPage);
+}
+
+async function readAloud() {
+  if (!currentPdf) {
+    document.getElementById("readerStatus").textContent =
+      "Najpierw otwórz dokument.";
+    return;
+  }
+
+  stopReading();
+  speechParts = [];
+
+  document.getElementById("readerStatus").textContent =
+    "Przygotowuję tekst do odczytu...";
+
+  try {
+    for (let p = 1; p <= currentPdf.numPages; p++) {
+      const page = await currentPdf.getPage(p);
+      const content = await page.getTextContent();
+
+      const text = content.items
+        .map(item => item.str)
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (text) {
+        speechParts.push({ page: p, text: text });
+      }
+    }
+
+    if (!speechParts.length) {
+      document.getElementById("readerStatus").textContent =
+        "Nie znaleziono tekstu do odczytu. Ten PDF może być skanem.";
+      return;
+    }
+
+    speechIndex = 0;
+    speechActive = true;
+    speakNext();
+
+  } catch(error) {
+    document.getElementById("readerStatus").textContent =
+      "Błąd przygotowania lektora: " + error.message;
+  }
+}
+
+function speakNext() {
+  if (!speechActive || speechIndex >= speechParts.length) {
+    if (speechActive) {
+      document.getElementById("readerStatus").textContent =
+        "Koniec czytania dokumentu.";
+    }
+    speechActive = false;
+    return;
+  }
+
+  const part = speechParts[speechIndex];
+
+  currentPage = part.page;
+  renderPage(currentPage);
+
+  document.getElementById("readerStatus").textContent =
+    "Lektor czyta stronę " + part.page +
+    " (" + (speechIndex + 1) + " z " + speechParts.length + ").";
+
+  const utterance = new SpeechSynthesisUtterance(part.text);
+  utterance.lang = "pl-PL";
+  utterance.rate = 1;
+
+  utterance.onend = () => {
+    if (speechActive) {
+      speechIndex++;
+      speakNext();
+    }
+  };
+
+  utterance.onerror = () => {
+    if (speechActive) {
+      speechIndex++;
+      speakNext();
+    }
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+function pauseReading() {
+  speechSynthesis.pause();
+}
+
+function resumeReading() {
+  speechSynthesis.resume();
+}
+
+function stopReading() {
+  speechActive = false;
+  speechSynthesis.cancel();
+}
+
+document.getElementById("search")
+  .addEventListener("input", displayBooks);
+
+loadLibrary();
 </script>
 
 </body>
