@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteka Pleyades ONLINE</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5fa;
+  color: #25334a;
+}
+
+header {
+  background: linear-gradient(135deg,#152e55,#315e91);
+  color: white;
+  text-align: center;
+  padding: 38px 18px;
+}
+
+header h1 {
+  margin: 0 0 12px;
+  font-size: 30px;
+}
+
+header p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+.intro {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+.search {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 17px;
+  margin-bottom: 20px;
+}
+
+.status {
+  padding: 14px;
+  background: #e4edf8;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+.document {
+  background: white;
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  box-shadow: 0 2px 7px #0000000b;
+}
+
+.document-name {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 7px;
+  text-decoration: none;
+  color: white;
+  font-size: 14px;
+  background: #2465a5;
+}
+
+.btn.download {
+  background: #25834b;
+}
+
+.btn:hover {
+  opacity: .85;
+}
+
+footer {
+  text-align: center;
+  padding: 28px;
+  color: #64748b;
+}
+
+@media(max-width:650px) {
+  .document {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>✦ Biblioteka Pleyades ONLINE ✦</h1>
+  <p>Wspólna biblioteka dokumentów PDF</p>
+</header>
+
+<main class="container">
+
+  <section class="intro">
+    <h2>Witaj w Bibliotece Pleyades</h2>
+    <p>
+      Znajdziesz tutaj dokumenty, opracowania i materiały
+      do czytania oraz pobierania.
+    </p>
+    <p>
+      Wpisz tytuł lub fragment nazwy dokumentu,
+      aby szybko odnaleźć interesujący Cię plik.
+    </p>
+  </section>
+
+  <input
+    type="search"
+    id="search"
+    class="search"
+    placeholder="🔎 Szukaj dokumentu..."
+    aria-label="Szukaj dokumentu"
+  >
+
+  <div class="status" id="status">
+    Ładowanie dokumentów PDF...
+  </div>
+
+  <section id="documents"></section>
+
+</main>
+
+<footer>
+  Biblioteka Pleyades ONLINE © 2026
+  <br>
+  Wspólna przestrzeń wiedzy i dokumentów
+</footer>
+
+<script>
+const OWNER = "huahuahuannan-oss";
+const REPO = "biblioteka-pleyades-online";
+const BRANCH = "main";
+
+const documents = document.getElementById("documents");
+const statusBox = document.getElementById("status");
+const search = document.getElementById("search");
+
+let allFiles = [];
+
+async function loadDocuments() {
+  try {
+    const url =
+      `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Nie udało się pobrać listy plików.");
+    }
+
+    const data = await response.json();
+
+    allFiles = data.tree
+      .filter(file =>
+        file.type === "blob" &&
+        file.path.toLowerCase().endsWith(".pdf")
+      )
+      .sort((a,b) =>
+        a.path.localeCompare(b.path, "pl", {
+          numeric: true,
+          sensitivity: "base"
+        })
+      );
+
+    if (data.truncated) {
+      statusBox.textContent =
+        "Uwaga: GitHub ograniczył liczbę zwróconych plików.";
+    } else {
+      statusBox.textContent =
+        `Znaleziono dokumentów PDF: ${allFiles.length}`;
+    }
+
+    displayDocuments(allFiles);
+
+  } catch (error) {
+    statusBox.textContent =
+      "Nie udało się załadować dokumentów. Spróbuj odświeżyć stronę.";
+    console.error(error);
+  }
+}
+
+function displayDocuments(files) {
+  documents.innerHTML = "";
+
+  if (files.length === 0) {
+    documents.textContent = "Nie znaleziono dokumentów.";
+    return;
+  }
+
+  files.forEach(file => {
+    const card = document.createElement("article");
+    card.className = "document";
+
+    const name = document.createElement("div");
+    name.className = "document-name";
+    name.textContent = "📄 " + file.path;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const pdfUrl =
+      `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${file.path.split("/").map(encodeURIComponent).join("/")}`;
+
+    const open = document.createElement("a");
+    open.className = "btn";
+    open.href = pdfUrl;
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    open.textContent = "Otwórz PDF";
+
+    const download = document.createElement("a");
+    download.className = "btn download";
+    download.href = pdfUrl;
+    download.download = file.path.split("/").pop();
+    download.textContent = "Pobierz PDF";
+
+    actions.appendChild(open);
+    actions.appendChild(download);
+
+    card.appendChild(name);
+    card.appendChild(actions);
+
+    documents.appendChild(card);
+  });
+}
+
+search.addEventListener("input", () => {
+  const phrase = search.value.toLocaleLowerCase("pl");
+
+  const filtered = allFiles.filter(file =>
+    file.path.toLocaleLowerCase("pl").includes(phrase)
+  );
+
+  displayDocuments(filtered);
+});
+
+loadDocuments();
+</script>
+
+</body>
+</html>
